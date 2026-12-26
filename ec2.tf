@@ -1,9 +1,9 @@
 
 # 1. Create a key pair using your existing public key
 resource "aws_key_pair" "hussain_key" {
-  provider   = aws.ec2
-  key_name   = var.key_name
-  
+  provider = aws.ec2
+  key_name = var.key_name
+
   public_key = file(pathexpand("~/.ssh/terraform-key.pub"))
 }
 
