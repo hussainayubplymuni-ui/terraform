@@ -2,16 +2,17 @@
 # 1. Create a key pair using your existing public key
 resource "aws_key_pair" "hussain_key" {
   provider   = aws.ec2
-  key_name   = "hussain-terraform-key"
+  key_name   = var.key_name
+  
   public_key = file(pathexpand("~/.ssh/terraform-key.pub"))
 }
 
 # 2. Create a security group
 resource "aws_security_group" "hussain_sg" {
   provider    = aws.ec2
-  name        = "hussain-terraform-sg"
+  name        = var.sg_name
   description = "Security group for Hussain's EC2"
-  vpc_id      = "vpc-default-us-east-1"
+  vpc_id      = var.vpc_id
 
   # Allow SSH
   ingress {
@@ -19,7 +20,7 @@ resource "aws_security_group" "hussain_sg" {
     from_port   = 22
     to_port     = 22
     protocol    = "tcp"
-    cidr_blocks = ["223.123.36.166/32"]
+    cidr_blocks = [var.ssh_cidr]
   }
 
   # Allow HTTP
@@ -40,17 +41,21 @@ resource "aws_security_group" "hussain_sg" {
   }
 }
 
-# 3. Create EC2 instance
 resource "aws_instance" "hussain_server" {
   provider      = aws.ec2
-  ami           = "ami-ubuntu2404-arm64"
-  instance_type = "t4g.micro"
+  ami           = var.ami_id
+  instance_type = var.instance_type
 
   key_name = aws_key_pair.hussain_key.key_name
 
   vpc_security_group_ids = [
     aws_security_group.hussain_sg.id
   ]
+
+  root_block_device {
+    volume_size = var.storage_size
+    volume_type = "gp3"
+  }
 
   tags = {
     Name = "Hussain First Terraform"
