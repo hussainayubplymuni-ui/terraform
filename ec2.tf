@@ -45,6 +45,8 @@ resource "aws_instance" "hussain_server" {
   provider      = aws.ec2
   ami           = var.ami_id
   instance_type = var.instance_type
+  user_data = file("nginx-install.sh")
+
 
   key_name = aws_key_pair.hussain_key.key_name
 
